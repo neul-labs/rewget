@@ -105,6 +105,7 @@ impl Args {
                                 anyhow!("--rewget-fallback-codes requires a value")
                             })?;
                             config.fallback_codes = parse_codes(v)?;
+                            config.fallback_codes_from_cli = true;
                         }
 
                         "fallback-stage" => {
@@ -306,6 +307,21 @@ mod tests {
             "https://example.com".to_string(),
         ])
         .unwrap();
+
+        assert_eq!(args.config.fallback_codes, vec![403, 429]);
+        assert!(args.config.fallback_codes_from_cli);
+    }
+
+    #[test]
+    fn test_fallback_codes_survive_config_file_merge() {
+        let mut args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-fallback-codes=403,429".to_string(),
+            "https://example.com".to_string(),
+        ])
+        .unwrap();
+
+        rewget_core::ConfigFile::default().merge_into(&mut args.config);
 
         assert_eq!(args.config.fallback_codes, vec![403, 429]);
     }
