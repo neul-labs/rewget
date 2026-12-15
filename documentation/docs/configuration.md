@@ -6,7 +6,10 @@ rewget can be configured through command-line flags and environment variables.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `RWGET_ENGINE` | Default wget engine (`wget` or `wget2`) | `wget` |
+| `REWGET_ENGINE` | Default wget engine (`wget` or `wget2`) | `wget` |
+| `REWGETD_IDLE_TIMEOUT` | Seconds of inactivity before the daemon shuts down | `300` |
+
+The older names `RWGET_ENGINE` and `RWGETD_IDLE_TIMEOUT` still work as deprecated aliases; when both are set, the `REWGET*` name wins.
 
 ## Command-Line Flags
 
@@ -326,6 +329,6 @@ auto_update = false
 ## Configuration Precedence
 
 1. Command-line flags (highest priority)
-2. Environment variables (`RWGET_ENGINE`)
+2. Environment variables (`REWGET_ENGINE`)
 3. `~/.config/rewget/config.toml`
 4. Default values (lowest priority)

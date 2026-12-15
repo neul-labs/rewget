@@ -141,7 +141,10 @@ For complete wget documentation, run `wget --help` or `man wget`.
 
 | Variable | Description |
 |----------|-------------|
-| `RWGET_ENGINE` | Default wget engine |
+| `REWGET_ENGINE` | Default wget engine |
+| `REWGETD_IDLE_TIMEOUT` | Daemon idle timeout in seconds (default 300) |
+
+The older names `RWGET_ENGINE` and `RWGETD_IDLE_TIMEOUT` still work as deprecated aliases; when both are set, the `REWGET*` name wins.
 
 ## Exit Codes
 

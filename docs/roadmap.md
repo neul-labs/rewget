@@ -69,7 +69,7 @@ rewget https://example.com/file.txt
 rewget --rewget-engine=wget2 https://example.com/file.txt
 
 # Environment variable
-RWGET_ENGINE=wget2 rewget https://example.com/file.txt
+REWGET_ENGINE=wget2 rewget https://example.com/file.txt
 ```
 
 ### Exit Criteria

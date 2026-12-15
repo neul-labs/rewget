@@ -16,6 +16,10 @@ pub struct Args {
 
     /// Arguments to pass to wget (non-rewget flags)
     pub wget_args: Vec<String>,
+
+    /// Notes about deprecated environment variable names, shown with
+    /// --rewget-debug
+    pub env_notes: Vec<String>,
 }
 
 /// Command to execute
@@ -58,9 +62,11 @@ impl Args {
         let mut profile_no_verify = false;
         let mut is_update_profiles = false;
 
-        // Check environment for engine
-        if let Ok(engine_str) = std::env::var("RWGET_ENGINE") {
-            config.engine = engine_str.parse::<Engine>()?;
+        // Check environment for engine (RWGET_ENGINE is the deprecated name)
+        let mut env_notes = Vec::new();
+        if let Some(engine) = rewget_core::read_env_with_alias("REWGET_ENGINE", "RWGET_ENGINE") {
+            config.engine = engine.value.parse::<Engine>()?;
+            env_notes.extend(engine.deprecation_note());
         }
 
         // Skip program name
@@ -206,6 +212,7 @@ impl Args {
             config,
             command,
             wget_args,
+            env_notes,
         })
     }
 }

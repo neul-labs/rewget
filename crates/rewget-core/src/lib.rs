@@ -5,6 +5,7 @@ pub mod chromium;
 pub mod config;
 pub mod detection;
 pub mod engine;
+pub mod env;
 pub mod error;
 pub mod ipc;
 pub mod orchestrator;
@@ -21,6 +22,7 @@ pub use detection::{
     analyze_body, analyze_exit_code, is_fallback_code, BlockReason, DetectionResult, BLOCK_PATTERNS,
 };
 pub use engine::Engine;
+pub use env::{read_env_with_alias, EnvValue};
 pub use error::{Error, Result};
 pub use ipc::{socket_path, DaemonStatus, Request, Response};
 pub use orchestrator::{FetchAction, FetchOrchestrator, FetchState, StageOutput};

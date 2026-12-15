@@ -70,7 +70,7 @@ When either signal trips, rewget escalates to the next stage automatically. See 
 | **Domain Caching** | Remembers successful stage per domain (7-day TTL) |
 | **Auto Chromium** | Downloads Chrome for Testing on first use (~150MB) |
 | **Signed Updates** | Profile updates verified with Ed25519 (`--rewget-update-profiles`) |
-| **wget or wget2** | Pluggable engine via `--rewget-engine` or `RWGET_ENGINE` |
+| **wget or wget2** | Pluggable engine via `--rewget-engine` or `REWGET_ENGINE` |
 | **Cross-Platform** | Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) |
 
 ## Installation
