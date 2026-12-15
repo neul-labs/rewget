@@ -2,7 +2,7 @@
 
 **wget, but it works everywhere.**
 
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Crates.io](https://img.shields.io/crates/v/rewget.svg)](https://crates.io/crates/rewget)
 [![npm](https://img.shields.io/npm/v/rewget.svg)](https://www.npmjs.com/package/rewget)
 [![PyPI](https://img.shields.io/pypi/v/rewget.svg)](https://pypi.org/project/rewget/)
@@ -255,7 +255,7 @@ Explore the full toolchain at [neullabs.com](https://www.neullabs.com).
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+Licensed under the [MIT License](LICENSE).
 
 ---
 
