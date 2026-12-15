@@ -59,12 +59,12 @@ rewget first tries plain wget. This is the fastest option and works for most sit
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│     rewget       │────▶│     rewgetd      │────▶│     rquest      │────▶ Server
+│     rewget       │────▶│     rewgetd      │────▶│      wreq       │────▶ Server
 │                 │ IPC │    (daemon)     │     │  (impersonate)  │
 └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-rewget sends the request to the daemon, which uses `rquest` with browser emulation:
+rewget sends the request to the daemon, which uses `wreq` with browser emulation:
 
 1. **TLS Handshake**: Mimics browser's exact cipher suite order, extensions, curves
 2. **HTTP/2 Connection**: Uses browser's SETTINGS values and header order
@@ -110,7 +110,7 @@ The main binary that users interact with:
 Background process that handles Stage 2/3:
 
 - Spawned automatically on first fallback
-- Manages TLS impersonation via rquest
+- Manages TLS impersonation via wreq
 - Controls headless Chromium for JS preflight
 - Handles multiple concurrent requests
 
@@ -192,7 +192,7 @@ GREASE: Enabled (random values in cipher suites and extensions)
 
 ### How Impersonation Works
 
-1. **rquest** is a Rust HTTP client with impersonation support
+1. **wreq** (formerly rquest) is a Rust HTTP client with impersonation support
 2. It uses BoringSSL configured to match browser fingerprints
 3. HTTP/2 frames are sent with browser-specific settings
 4. The result is indistinguishable from a real browser at the network level

@@ -35,7 +35,7 @@ pip install rewget
 If you have Rust installed:
 
 ```bash
-cargo install rewget
+cargo install --locked rewget
 ```
 
 ## Install Script
@@ -90,7 +90,7 @@ cd rewget
 cargo build --release
 
 # Install to ~/.cargo/bin (or copy manually)
-cargo install --path crates/rewget
+cargo install --locked --path crates/rewget
 ```
 
 ## Post-Installation Setup

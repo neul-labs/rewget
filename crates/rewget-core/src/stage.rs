@@ -14,7 +14,7 @@ pub enum FetchStage {
     #[default]
     Wget,
 
-    /// Stage 2: Browser TLS/HTTP2 impersonation via rquest
+    /// Stage 2: Browser TLS/HTTP2 impersonation via wreq
     #[serde(rename = "impersonate")]
     Impersonate,
 
