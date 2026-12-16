@@ -65,7 +65,7 @@ rewget/
                            │                │
                            ▼                ▼
                ┌───────────────────┐  ┌───────────────────┐
-               │      rquest       │  │   chromiumoxide   │
+               │       wreq        │  │   chromiumoxide   │
                │  (TLS emulation)  │  │  (headless CDP)   │
                └───────────────────┘  └───────────────────┘
 ```
@@ -261,8 +261,8 @@ Versions are pinned in the workspace `Cargo.toml`:
 
 | Crate | Version | Purpose |
 |-------|---------|---------|
-| `rquest` | 5.1 | HTTP client with TLS impersonation |
-| `rquest-util` | 2.2 | Profile presets for rquest |
+| `wreq` | 0.16 | HTTP client with TLS impersonation (successor to `rquest`) |
+| `wreq-util` | 0.2 | Browser emulation profiles for wreq |
 | `chromiumoxide` | 0.7 | Chrome DevTools Protocol client (tokio runtime) |
 | `nng` | 1.0 | IPC transport |
 | `clap` | 4.0 | CLI argument parsing (with `derive`, `string`) |

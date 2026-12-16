@@ -57,8 +57,8 @@ dirs = "5.0"
 nng = "1.0"
 
 # HTTP with TLS impersonation
-rquest = "5.1"
-rquest-util = "2.2"
+wreq = "0.16"
+wreq-util = "0.2"
 
 # Headless browser for Stage 3
 chromiumoxide = { version = "0.7", features = ["tokio-runtime"], default-features = false }
