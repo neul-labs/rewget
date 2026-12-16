@@ -2,7 +2,7 @@
 
 **wget, but it works everywhere.**
 
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Crates.io](https://img.shields.io/crates/v/rewget.svg)](https://crates.io/crates/rewget)
 [![npm](https://img.shields.io/npm/v/rewget.svg)](https://www.npmjs.com/package/rewget)
 [![PyPI](https://img.shields.io/pypi/v/rewget.svg)](https://pypi.org/project/rewget/)
@@ -88,7 +88,7 @@ Stage 3: JS Preflight  Real headless browser
 ```
 
 - **Stage 1**: Runs plain wget. If it succeeds, you get the exact same output.
-- **Stage 2**: Retries with `rquest` using Chrome/Firefox TLS fingerprints.
+- **Stage 2**: Retries with `wreq` using Chrome/Firefox TLS fingerprints.
 - **Stage 3**: Launches headless Chromium to handle JavaScript challenges.
 
 Results are cached per-domain (7-day TTL), so subsequent requests skip straight to the working stage.
@@ -122,7 +122,7 @@ pip install rewget
 **Cargo** (from source)
 
 ```bash
-cargo install rewget
+cargo install --locked rewget
 ```
 
 ### Direct Download
@@ -180,7 +180,7 @@ See `man rewget` or the [CLI Reference](https://docs.neullabs.com/rewget/cli) fo
 │  (CLI)  │ IPC │(daemon) │     │ (Stage 3)   │
 └─────────┘     └─────────┘     └─────────────┘
      │               │
-     │               ├── rquest (Stage 2 impersonation)
+     │               ├── wreq (Stage 2 impersonation)
      │               └── Browser profile pool
      │
      └── wget/wget2 engine (Stage 1)
@@ -225,7 +225,7 @@ docs/
 ### Tech Stack
 
 - **Rust** with Tokio async runtime
-- **rquest** for TLS/HTTP2 fingerprint impersonation
+- **wreq** for TLS/HTTP2 fingerprint impersonation
 - **chromiumoxide** for headless browser control
 - **nng** for IPC between CLI and daemon
 - **mimalloc** for optimized memory allocation
@@ -255,7 +255,7 @@ Explore the full toolchain at [neullabs.com](https://www.neullabs.com).
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+Licensed under the [MIT License](LICENSE).
 
 ---
 

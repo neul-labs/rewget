@@ -14,7 +14,7 @@ cargo test
 cargo test -p rewget-core     # one crate
 ```
 
-`Cargo.lock` is not committed yet (see issue #1), so a fresh build resolves the newest compatible dependency versions.
+`Cargo.lock` is committed; CI and release builds use the locked dependency versions. Run `cargo update -p <crate>` deliberately when bumping a dependency.
 
 ## Layout
 

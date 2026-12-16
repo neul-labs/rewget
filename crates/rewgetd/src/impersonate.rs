@@ -1,10 +1,8 @@
-//! Browser impersonation using rquest
+//! Browser impersonation using wreq
 //!
 //! Provides TLS and HTTP/2 fingerprint impersonation to bypass bot detection.
 
 use rewget_core::{analyze_body, Request, Response};
-use rquest::Client;
-use rquest_util::Emulation;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
@@ -12,10 +10,12 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 use tokio::runtime::Runtime;
 use tracing::{debug, info, warn};
+use wreq::Client;
+use wreq_util::Profile;
 
 /// Client pool for reusing HTTP clients with different browser profiles
 ///
-/// Note: rquest::Client has Emulation set at build time, so we need one
+/// Note: wreq::Client has Emulation set at build time, so we need one
 /// client per profile. Clients are safe to clone and share.
 pub struct ClientPool {
     clients: Mutex<HashMap<String, Client>>,
@@ -80,22 +80,22 @@ pub fn available_profiles() -> Vec<String> {
     ]
 }
 
-/// Get the Emulation variant for a profile name
-fn get_emulation(profile: Option<&str>) -> Emulation {
+/// Get the emulation Profile for a profile name
+fn get_emulation(profile: Option<&str>) -> Profile {
     match profile {
-        Some("chrome131") => Emulation::Chrome131,
-        Some("chrome130") => Emulation::Chrome130,
-        Some("chrome126") => Emulation::Chrome126,
-        Some("chrome120") => Emulation::Chrome120,
-        Some("chrome116") => Emulation::Chrome116,
-        Some("firefox136") => Emulation::Firefox136,
-        Some("firefox133") => Emulation::Firefox133,
-        Some("firefox128") => Emulation::Firefox128,
-        Some("safari18") => Emulation::Safari18,
-        Some("safari16") => Emulation::Safari16,
-        Some("edge131") => Emulation::Edge131,
-        Some("edge127") => Emulation::Edge127,
-        _ => Emulation::Chrome131, // Default to latest Chrome
+        Some("chrome131") => Profile::Chrome131,
+        Some("chrome130") => Profile::Chrome130,
+        Some("chrome126") => Profile::Chrome126,
+        Some("chrome120") => Profile::Chrome120,
+        Some("chrome116") => Profile::Chrome116,
+        Some("firefox136") => Profile::Firefox136,
+        Some("firefox133") => Profile::Firefox133,
+        Some("firefox128") => Profile::Firefox128,
+        Some("safari18") => Profile::Safari18,
+        Some("safari16") => Profile::Safari16,
+        Some("edge131") => Profile::Edge131,
+        Some("edge127") => Profile::Edge127,
+        _ => Profile::Chrome131, // Default to latest Chrome
     }
 }
 
@@ -269,13 +269,24 @@ mod tests {
     fn test_get_emulation_default() {
         // Default should be Chrome 131
         let emu = get_emulation(None);
-        assert!(matches!(emu, Emulation::Chrome131));
+        assert!(matches!(emu, Profile::Chrome131));
     }
 
     #[test]
     fn test_get_emulation_firefox() {
         let emu = get_emulation(Some("firefox136"));
-        assert!(matches!(emu, Emulation::Firefox136));
+        assert!(matches!(emu, Profile::Firefox136));
+    }
+
+    #[test]
+    fn test_client_pool_builds_all_profiles() {
+        let pool = ClientPool::new();
+        for profile in available_profiles() {
+            assert!(
+                pool.get_or_create(Some(&profile)).is_ok(),
+                "failed to build client for {profile}"
+            );
+        }
     }
 
     #[test]
