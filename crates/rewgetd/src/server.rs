@@ -15,13 +15,35 @@ use crate::impersonate;
 /// Default idle timeout in seconds (5 minutes)
 const DEFAULT_IDLE_TIMEOUT_SECS: u64 = 300;
 
-/// Get idle timeout from environment or use default
+/// Get idle timeout from REWGETD_IDLE_TIMEOUT (seconds; RWGETD_IDLE_TIMEOUT is
+/// the deprecated name) or use the default
 fn get_idle_timeout() -> Duration {
-    std::env::var("RWGETD_IDLE_TIMEOUT")
-        .ok()
-        .and_then(|s| s.parse::<u64>().ok())
-        .map(Duration::from_secs)
-        .unwrap_or(Duration::from_secs(DEFAULT_IDLE_TIMEOUT_SECS))
+    idle_timeout_from(rewget_core::read_env_with_alias(
+        "REWGETD_IDLE_TIMEOUT",
+        "RWGETD_IDLE_TIMEOUT",
+    ))
+}
+
+fn idle_timeout_from(setting: Option<rewget_core::EnvValue>) -> Duration {
+    let default = Duration::from_secs(DEFAULT_IDLE_TIMEOUT_SECS);
+    let Some(setting) = setting else {
+        return default;
+    };
+    if let Some(note) = setting.deprecation_note() {
+        warn!("{note}");
+    }
+    match setting.value.trim().parse::<u64>() {
+        Ok(secs) => Duration::from_secs(secs),
+        Err(_) => {
+            warn!(
+                "Invalid {}={:?} (expected whole seconds), using default {}s",
+                setting.legacy_name.unwrap_or(setting.name),
+                setting.value,
+                DEFAULT_IDLE_TIMEOUT_SECS
+            );
+            default
+        }
+    }
 }
 
 /// Run the nng server with shared runtime
@@ -158,12 +180,41 @@ fn handle_status() -> Response {
 mod tests {
     use super::*;
 
+    fn setting(value: &str, legacy: bool) -> Option<rewget_core::EnvValue> {
+        Some(rewget_core::EnvValue {
+            value: value.to_string(),
+            name: "REWGETD_IDLE_TIMEOUT",
+            legacy_name: legacy.then_some("RWGETD_IDLE_TIMEOUT"),
+        })
+    }
+
     #[test]
-    fn test_get_idle_timeout_default() {
-        // Without env var, should return default
-        std::env::remove_var("RWGETD_IDLE_TIMEOUT");
-        let timeout = get_idle_timeout();
-        assert_eq!(timeout, Duration::from_secs(300));
+    fn test_idle_timeout_default() {
+        assert_eq!(idle_timeout_from(None), Duration::from_secs(300));
+    }
+
+    #[test]
+    fn test_idle_timeout_from_new_and_legacy_names() {
+        assert_eq!(
+            idle_timeout_from(setting("60", false)),
+            Duration::from_secs(60)
+        );
+        assert_eq!(
+            idle_timeout_from(setting(" 90 ", true)),
+            Duration::from_secs(90)
+        );
+    }
+
+    #[test]
+    fn test_idle_timeout_invalid_value_uses_default() {
+        assert_eq!(
+            idle_timeout_from(setting("5m", false)),
+            Duration::from_secs(300)
+        );
+        assert_eq!(
+            idle_timeout_from(setting("-1", false)),
+            Duration::from_secs(300)
+        );
     }
 
     #[test]

@@ -231,7 +231,7 @@ rewget --rewget-engine=wget https://example.com/
 rewget --rewget-engine=wget2 https://example.com/
 
 # Set via environment variable
-RWGET_ENGINE=wget2 rewget https://example.com/
+REWGET_ENGINE=wget2 rewget https://example.com/
 ```
 
 ## Output Control

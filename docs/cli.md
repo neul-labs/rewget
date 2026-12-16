@@ -117,7 +117,7 @@ Use `--rewget-quiet` to suppress these messages.
 - `--rewget-engine <wget|wget2>`
   - Select which wget engine to use for downloads.
   - Default: `wget`.
-  - Can also be set via `RWGET_ENGINE` environment variable.
+  - Can also be set via `REWGET_ENGINE` environment variable (`RWGET_ENGINE` is a deprecated alias).
 
 ### Stage caching
 

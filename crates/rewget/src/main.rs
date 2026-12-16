@@ -21,6 +21,12 @@ fn main() -> Result<()> {
     let config_file = rewget_core::ConfigFile::load();
     config_file.merge_into(&mut args.config);
 
+    if args.config.debug {
+        for note in &args.env_notes {
+            eprintln!("[rewget] {note}");
+        }
+    }
+
     match args.command {
         args::Command::Version => {
             println!("rewget {}", env!("CARGO_PKG_VERSION"));
@@ -119,7 +125,7 @@ RWGET OPTIONS:
     --rewget-help              Print this help message
 
 ENVIRONMENT:
-    RWGET_ENGINE              Default engine (wget or wget2)
+    REWGET_ENGINE             Default engine (wget or wget2)
 
 EXAMPLES:
     # Download with automatic fallback

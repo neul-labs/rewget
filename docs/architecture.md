@@ -225,7 +225,7 @@ rewget supports multiple wget implementations:
 ### Selection priority
 
 1. `--rewget-engine=wget2` flag (highest)
-2. `RWGET_ENGINE=wget2` environment variable
+2. `REWGET_ENGINE=wget2` environment variable
 3. Config file setting
 4. Default: `wget`
 

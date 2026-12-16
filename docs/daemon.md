@@ -25,6 +25,10 @@ The daemon is spawned **inline** on first Stage 2/3 request and kept alive for s
 - The daemon is started inline on first fallback to Stage 2 or 3.
 - Inline means `rewgetd` runs as a child process, not a system service.
 - The daemon auto-shuts down after an idle timeout (default: 5 minutes).
+  Set `REWGETD_IDLE_TIMEOUT` to the number of seconds to change it (for
+  example `REWGETD_IDLE_TIMEOUT=900`). An invalid value is logged and the
+  default is used. `RWGETD_IDLE_TIMEOUT` is the deprecated name and still
+  works when the new one is not set.
 - `--rewget-daemon=on` forces all requests through the daemon.
 - `--rewget-daemon=off` disables persistent daemon; Stage 2/3 still work but spawn fresh processes.
 
