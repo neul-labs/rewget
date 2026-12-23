@@ -253,6 +253,10 @@ rewget and [recurl](https://github.com/neul-labs/recurl) are a natural pair — 
 
 Explore the full toolchain at [neullabs.com](https://www.neullabs.com).
 
+## Contributing
+
+New contributors are welcome. Pick a [good first issue](https://github.com/neul-labs/rewget/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), comment "I'd like to take this", and see [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test and open a PR.
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
