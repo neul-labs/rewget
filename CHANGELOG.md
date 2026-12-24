@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The project is licensed under MIT only.
 
 ### Fixed
+- Docs describe `--rewget-daemon=off` correctly.
 
 - `--rewget-fallback-codes` is no longer overwritten by the defaults when `config.toml` is merged.
 

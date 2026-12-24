@@ -96,7 +96,7 @@ RWGET OPTIONS:
                               Disable HTML body pattern detection
 
     --rewget-profile=<NAME>    Use specific browser profile for impersonation
-    --rewget-daemon=<MODE>     Daemon mode: auto, on, off
+    --rewget-daemon=<MODE>     Daemon mode: auto, on, off (off skips stages 2 and 3)
 
     --rewget-timeout-stage1=<MS>   Stage 1 timeout (default: wget settings)
     --rewget-timeout-stage2=<MS>   Stage 2 timeout (default: 15000)

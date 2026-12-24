@@ -70,7 +70,7 @@ pub fn build_cli() -> Command {
             Arg::new("daemon")
                 .long("rewget-daemon")
                 .value_name("MODE")
-                .help("Daemon mode: auto, on, off"),
+                .help("Daemon mode: auto, on, off (off skips stages 2 and 3)"),
         )
         .arg(
             Arg::new("timeout-stage1")
