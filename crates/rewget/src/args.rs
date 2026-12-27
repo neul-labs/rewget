@@ -79,6 +79,16 @@ impl Args {
             if arg.starts_with("--rewget-") {
                 // Parse rewget-specific flags
                 if let Some((key, value)) = parse_rewget_flag(arg) {
+                    let take_value = |missing: &str, i: &mut usize| -> Result<&str> {
+                        if let Some(v) = value {
+                            Ok(v)
+                        } else if let Some(next) = args.get(*i + 1) {
+                            *i += 1;
+                            Ok(next)
+                        } else {
+                            Err(anyhow!("{}", missing))
+                        }
+                    };
                     match key {
                         "no-fallback" => config.no_fallback = true,
                         "quiet" => config.quiet = true,
@@ -94,30 +104,24 @@ impl Args {
                         "download-chromium" => command = Command::DownloadChromium,
                         "chromium-path" => command = Command::ChromiumPath,
                         "profile-url" => {
-                            let v = value
-                                .ok_or_else(|| anyhow!("--rewget-profile-url requires a value"))?;
+                            let v = take_value("--rewget-profile-url requires a value", &mut i)?;
                             profile_url = Some(v.to_string());
                         }
                         "no-verify" => profile_no_verify = true,
 
                         "engine" => {
-                            let v =
-                                value.ok_or_else(|| anyhow!("--rewget-engine requires a value"))?;
+                            let v = take_value("--rewget-engine requires a value", &mut i)?;
                             config.engine = v.parse::<Engine>()?;
                         }
 
                         "fallback-codes" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-fallback-codes requires a value")
-                            })?;
+                            let v = take_value("--rewget-fallback-codes requires a value", &mut i)?;
                             config.fallback_codes = parse_codes(v)?;
                             config.fallback_codes_from_cli = true;
                         }
 
                         "fallback-stage" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-fallback-stage requires a value")
-                            })?;
+                            let v = take_value("--rewget-fallback-stage requires a value", &mut i)?;
                             let stage_num: u8 =
                                 v.parse().map_err(|_| anyhow!("Invalid stage: {}", v))?;
                             config.fallback_stage = FetchStage::try_from(stage_num)
@@ -125,65 +129,56 @@ impl Args {
                         }
 
                         "fallback-patterns" => {
-                            let _v = value.ok_or_else(|| {
-                                anyhow!("--rewget-fallback-patterns requires a value")
-                            })?;
+                            let _v =
+                                take_value("--rewget-fallback-patterns requires a value", &mut i)?;
                             // TODO: Store custom patterns
                         }
 
                         "profile" => {
-                            let v = value
-                                .ok_or_else(|| anyhow!("--rewget-profile requires a value"))?;
+                            let v = take_value("--rewget-profile requires a value", &mut i)?;
                             config.profile = Some(v.to_string());
                         }
 
                         "daemon" => {
-                            let v =
-                                value.ok_or_else(|| anyhow!("--rewget-daemon requires a value"))?;
+                            let v = take_value("--rewget-daemon requires a value", &mut i)?;
                             config.daemon_mode = v.parse::<DaemonMode>().map_err(|_| {
                                 anyhow!("Invalid daemon mode: {}. Use auto, on, or off", v)
                             })?;
                         }
 
                         "timeout-stage1" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-timeout-stage1 requires a value")
-                            })?;
+                            let v = take_value("--rewget-timeout-stage1 requires a value", &mut i)?;
                             config.timeout_stage1 =
                                 Some(v.parse().map_err(|_| anyhow!("Invalid timeout: {}", v))?);
                         }
 
                         "timeout-stage2" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-timeout-stage2 requires a value")
-                            })?;
+                            let v = take_value("--rewget-timeout-stage2 requires a value", &mut i)?;
                             config.timeout_stage2 =
                                 v.parse().map_err(|_| anyhow!("Invalid timeout: {}", v))?;
                         }
 
                         "timeout-stage3" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-timeout-stage3 requires a value")
-                            })?;
+                            let v = take_value("--rewget-timeout-stage3 requires a value", &mut i)?;
                             config.timeout_stage3 =
                                 v.parse().map_err(|_| anyhow!("Invalid timeout: {}", v))?;
                         }
 
                         "js-wait" => {
-                            let v = value
-                                .ok_or_else(|| anyhow!("--rewget-js-wait requires a value"))?;
+                            let v = take_value("--rewget-js-wait requires a value", &mut i)?;
                             config.js_wait = Some(v.to_string());
                         }
 
                         "verify-profile" => {
-                            let v = value.ok_or_else(|| {
-                                anyhow!("--rewget-verify-profile requires a value")
-                            })?;
+                            let v = take_value("--rewget-verify-profile requires a value", &mut i)?;
                             command = Command::VerifyProfile(v.to_string());
                         }
 
                         "completions" => {
-                            let v = value.ok_or_else(|| anyhow!("--rewget-completions requires a shell name (bash, zsh, fish, powershell)"))?;
+                            let v = take_value(
+                                "--rewget-completions requires a shell name (bash, zsh, fish, powershell)",
+                                &mut i,
+                            )?;
                             command = Command::GenerateCompletions(v.to_string());
                         }
 
@@ -331,5 +326,72 @@ mod tests {
         rewget_core::ConfigFile::default().merge_into(&mut args.config);
 
         assert_eq!(args.config.fallback_codes, vec![403, 429]);
+    }
+
+    #[test]
+    fn test_space_separated_flag_values() {
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-engine".to_string(),
+            "wget2".to_string(),
+            "--rewget-fallback-codes".to_string(),
+            "403,503".to_string(),
+            "--rewget-fallback-stage".to_string(),
+            "2".to_string(),
+            "--rewget-daemon".to_string(),
+            "off".to_string(),
+            "--rewget-timeout-stage1".to_string(),
+            "15".to_string(),
+            "https://example.com".to_string(),
+        ])
+        .unwrap();
+
+        assert_eq!(args.config.engine, Engine::Wget2);
+        assert_eq!(args.config.fallback_codes, vec![403, 503]);
+        assert_eq!(args.config.fallback_stage, FetchStage::Impersonate);
+        assert_eq!(args.config.daemon_mode, DaemonMode::Off);
+        assert_eq!(args.config.timeout_stage1, Some(15));
+        assert_eq!(args.wget_args, vec!["https://example.com"]);
+    }
+
+    #[test]
+    fn test_space_separated_command_flags() {
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-completions".to_string(),
+            "bash".to_string(),
+        ])
+        .unwrap();
+        assert!(matches!(args.command, Command::GenerateCompletions(s) if s == "bash"));
+        assert!(args.wget_args.is_empty());
+
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-verify-profile".to_string(),
+            "chrome_131".to_string(),
+        ])
+        .unwrap();
+        assert!(matches!(args.command, Command::VerifyProfile(s) if s == "chrome_131"));
+        assert!(args.wget_args.is_empty());
+
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-update-profiles".to_string(),
+            "--rewget-profile-url".to_string(),
+            "https://profiles.example/list.json".to_string(),
+        ])
+        .unwrap();
+        assert!(matches!(
+            args.command,
+            Command::UpdateProfiles { url: Some(u), .. } if u == "https://profiles.example/list.json"
+        ));
+    }
+
+    #[test]
+    fn test_space_separated_flag_missing_value() {
+        let err = Args::parse(vec!["rewget".to_string(), "--rewget-engine".to_string()])
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("--rewget-engine requires a value"), "{err}");
     }
 }
