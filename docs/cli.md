@@ -83,9 +83,9 @@ Use `--rewget-quiet` to suppress these messages.
 ### Daemon control
 
 - `--rewget-daemon <auto|on|off>`
-  - `auto` (default): starts the daemon inline when fallback reaches Stage 2 or 3.
-  - `on`: forces daemon routing for all requests, including Stage 1.
-  - `off`: disables persistent daemon; each Stage 2/3 request spawns a fresh process (slower, no warm pool).
+  - `auto` (default): starts `rewgetd` if needed when fallback reaches Stage 2 or 3.
+  - `on`: requires `rewgetd` to be already running; errors if it is not.
+  - `off`: skips Stage 2 (impersonation) and Stage 3 (JS preflight) entirely; rewget behaves as plain wget with a wrapper.
 
 ### Preflight options
 
