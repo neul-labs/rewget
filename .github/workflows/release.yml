@@ -41,7 +41,7 @@ jobs:
 
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: rewget ${{ github.ref_name }}
           body_path: notes.md
@@ -116,7 +116,7 @@ jobs:
           echo "SHA256=$(cat ${{ matrix.artifact }}.tar.gz.sha256 | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Upload Release Asset
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: |
             target/pkg/${{ matrix.artifact }}.tar.gz
