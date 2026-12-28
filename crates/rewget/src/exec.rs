@@ -257,15 +257,99 @@ fn run_with_fallback(
 }
 
 /// Find the URL in wget arguments
+const WGET_LONG_VALUE_OPTS: &[&str] = &[
+    "accept",
+    "append-output",
+    "base",
+    "bind-address",
+    "body-data",
+    "body-file",
+    "ca-certificate",
+    "ca-directory",
+    "certificate",
+    "certificate-type",
+    "connect-timeout",
+    "cut-dirs",
+    "default-page",
+    "directory-prefix",
+    "dns-timeout",
+    "domains",
+    "execute",
+    "header",
+    "http-password",
+    "http-user",
+    "https-proxy",
+    "include-directories",
+    "input-file",
+    "level",
+    "limit-rate",
+    "local-encoding",
+    "max-redirect",
+    "method",
+    "output-document",
+    "output-file",
+    "password",
+    "post-data",
+    "post-file",
+    "prefer-family",
+    "private-key",
+    "proxy-password",
+    "proxy-user",
+    "quota",
+    "random-file",
+    "read-timeout",
+    "referer",
+    "reject",
+    "reject-regex",
+    "restrict-file-names",
+    "secure-protocol",
+    "timeout",
+    "tries",
+    "user",
+    "user-agent",
+    "wait",
+    "waitretry",
+];
+
+const WGET_SHORT_VALUE_OPTS: &[char] = &[
+    'O', 'P', 'U', 'e', 'i', 'o', 'a', 'B', 'D', 'I', 'X', 'Q', 'l', 't', 'T', 'w', 'W', 'A', 'R',
+];
+
 fn find_url_in_args(args: &[String]) -> Option<String> {
-    for arg in args {
-        if arg.starts_with('-') {
+    let mut iter = args.iter().peekable();
+    let mut positional_only = false;
+
+    while let Some(arg) = iter.next() {
+        if !positional_only {
+            if arg == "--" {
+                positional_only = true;
+                continue;
+            }
+            if let Some(name) = arg.strip_prefix("--") {
+                if !arg.contains('=') && WGET_LONG_VALUE_OPTS.contains(&name) {
+                    iter.next();
+                }
+                continue;
+            }
+            if arg.starts_with('-') && arg.len() > 1 {
+                let mut chars = arg.chars().skip(1);
+                if let Some(short) = chars.next() {
+                    if WGET_SHORT_VALUE_OPTS.contains(&short) && chars.next().is_none() {
+                        iter.next();
+                    }
+                }
+                continue;
+            }
+        }
+        if arg == "-" {
             continue;
         }
-        if arg.contains("://") || arg.starts_with("www.") {
+        if arg.contains("://") {
             return Some(arg.clone());
         }
+        return Some(format!("http://{arg}"));
     }
+
     None
 }
 
@@ -485,12 +569,75 @@ mod tests {
     #[test]
     fn test_find_url_in_args_www() {
         let args = vec!["www.example.com".to_string()];
-        assert_eq!(find_url_in_args(&args), Some("www.example.com".to_string()));
+        assert_eq!(
+            find_url_in_args(&args),
+            Some("http://www.example.com".to_string())
+        );
     }
 
     #[test]
     fn test_find_url_in_args_no_url() {
         let args = vec!["-O".to_string(), "output.txt".to_string()];
         assert_eq!(find_url_in_args(&args), None);
+    }
+
+    #[test]
+    fn test_find_url_skips_option_values_containing_scheme() {
+        let args = vec![
+            "--header".to_string(),
+            "Referer: https://google.com/".to_string(),
+            "https://site/x".to_string(),
+        ];
+        assert_eq!(
+            find_url_in_args(&args),
+            Some("https://site/x".to_string())
+        );
+    }
+
+    #[test]
+    fn test_find_url_accepts_schemeless_positional() {
+        let args = vec!["example.com/file.zip".to_string()];
+        assert_eq!(
+            find_url_in_args(&args),
+            Some("http://example.com/file.zip".to_string())
+        );
+    }
+
+    #[test]
+    fn test_find_url_honours_double_dash() {
+        let args = vec!["--".to_string(), "example.com/file.zip".to_string()];
+        assert_eq!(
+            find_url_in_args(&args),
+            Some("http://example.com/file.zip".to_string())
+        );
+    }
+
+    #[test]
+    fn test_find_url_skips_short_option_values() {
+        let with_output = vec![
+            "-O".to_string(),
+            "out.html".to_string(),
+            "https://example.com".to_string(),
+        ];
+        assert_eq!(
+            find_url_in_args(&with_output),
+            Some("https://example.com".to_string())
+        );
+
+        let with_execute = vec![
+            "-e".to_string(),
+            "robots=off".to_string(),
+            "https://example.com".to_string(),
+        ];
+        assert_eq!(
+            find_url_in_args(&with_execute),
+            Some("https://example.com".to_string())
+        );
+
+        let attached = vec!["-Oout.html".to_string(), "https://example.com".to_string()];
+        assert_eq!(
+            find_url_in_args(&attached),
+            Some("https://example.com".to_string())
+        );
     }
 }
