@@ -269,6 +269,17 @@ fn find_url_in_args(args: &[String]) -> Option<String> {
     None
 }
 
+fn resolve_output_path(path: &str) -> PathBuf {
+    let path = PathBuf::from(path);
+    if path.is_absolute() {
+        path
+    } else {
+        std::env::current_dir()
+            .map(|cwd| cwd.join(&path))
+            .unwrap_or(path)
+    }
+}
+
 /// Find the output file in wget arguments (-O or --output-document)
 fn find_output_in_args(args: &[String]) -> Option<PathBuf> {
     let mut iter = args.iter();
@@ -276,16 +287,16 @@ fn find_output_in_args(args: &[String]) -> Option<PathBuf> {
         if arg == "-O" || arg == "--output-document" {
             if let Some(path) = iter.next() {
                 if path != "-" && path != "/dev/null" {
-                    return Some(PathBuf::from(path));
+                    return Some(resolve_output_path(path));
                 }
             }
         } else if let Some(path) = arg.strip_prefix("-O") {
             if !path.is_empty() && path != "-" && path != "/dev/null" {
-                return Some(PathBuf::from(path));
+                return Some(resolve_output_path(path));
             }
         } else if let Some(path) = arg.strip_prefix("--output-document=") {
             if !path.is_empty() && path != "-" && path != "/dev/null" {
-                return Some(PathBuf::from(path));
+                return Some(resolve_output_path(path));
             }
         }
     }
@@ -492,5 +503,16 @@ mod tests {
     fn test_find_url_in_args_no_url() {
         let args = vec!["-O".to_string(), "output.txt".to_string()];
         assert_eq!(find_url_in_args(&args), None);
+    }
+    #[test]
+    fn test_find_output_in_args_makes_relative_path_absolute() {
+        let args = vec![
+            "-O".to_string(),
+            "out/page.html".to_string(),
+            "https://example.com".to_string(),
+        ];
+        let found = find_output_in_args(&args).unwrap();
+        let expected = std::env::current_dir().unwrap().join("out/page.html");
+        assert_eq!(found, expected);
     }
 }
