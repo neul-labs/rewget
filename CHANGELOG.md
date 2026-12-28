@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- rewget flags accept their value as the next argument (`--rewget-engine wget2`).
+
 ### Changed
 
 - Environment variables are now `REWGET_ENGINE` and `REWGETD_IDLE_TIMEOUT`; the old `RWGET_*` names still work as aliases.

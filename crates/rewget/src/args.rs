@@ -78,7 +78,15 @@ impl Args {
 
             if arg.starts_with("--rewget-") {
                 // Parse rewget-specific flags
-                if let Some((key, value)) = parse_rewget_flag(arg) {
+                if let Some((key, mut value)) = parse_rewget_flag(arg) {
+                    if value.is_none() && flag_takes_value(key) {
+                        if let Some(next) = args.get(i + 1) {
+                            if !next.starts_with("--rewget-") {
+                                value = Some(*next);
+                                i += 1;
+                            }
+                        }
+                    }
                     match key {
                         "no-fallback" => config.no_fallback = true,
                         "quiet" => config.quiet = true,
@@ -228,6 +236,26 @@ fn parse_rewget_flag(arg: &str) -> Option<(&str, Option<&str>)> {
     }
 }
 
+/// Return true when the given rewget flag requires a value.
+fn flag_takes_value(key: &str) -> bool {
+    matches!(
+        key,
+        "engine"
+            | "fallback-codes"
+            | "fallback-stage"
+            | "fallback-patterns"
+            | "profile"
+            | "daemon"
+            | "timeout-stage1"
+            | "timeout-stage2"
+            | "timeout-stage3"
+            | "js-wait"
+            | "verify-profile"
+            | "completions"
+            | "profile-url"
+    )
+}
+
 /// Parse comma-separated HTTP status codes
 fn parse_codes(s: &str) -> Result<Vec<u16>> {
     s.split(',')
@@ -331,5 +359,49 @@ mod tests {
         rewget_core::ConfigFile::default().merge_into(&mut args.config);
 
         assert_eq!(args.config.fallback_codes, vec![403, 429]);
+    }
+    #[test]
+    fn test_parse_space_separated_flag_values() {
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-engine".to_string(),
+            "wget2".to_string(),
+            "--rewget-fallback-codes".to_string(),
+            "403,429".to_string(),
+            "--rewget-profile".to_string(),
+            "chrome".to_string(),
+            "https://example.com".to_string(),
+        ])
+        .unwrap();
+
+        assert_eq!(args.config.engine, Engine::Wget2);
+        assert_eq!(args.config.fallback_codes, vec![403, 429]);
+        assert_eq!(args.config.profile.as_deref(), Some("chrome"));
+        assert_eq!(args.wget_args, vec!["https://example.com"]);
+    }
+
+    #[test]
+    fn test_parse_space_separated_value_not_passed_to_wget() {
+        let args = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-timeout-stage2".to_string(),
+            "5000".to_string(),
+            "https://example.com".to_string(),
+        ])
+        .unwrap();
+
+        assert_eq!(args.config.timeout_stage2, 5000);
+        assert_eq!(args.wget_args, vec!["https://example.com"]);
+    }
+
+    #[test]
+    fn test_parse_missing_value_at_end_errors() {
+        let err = Args::parse(vec![
+            "rewget".to_string(),
+            "--rewget-engine".to_string(),
+        ])
+        .unwrap_err();
+
+        assert!(err.to_string().contains("--rewget-engine requires a value"));
     }
 }
