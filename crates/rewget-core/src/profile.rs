@@ -239,13 +239,16 @@ impl ProfileCollection {
 
     /// Fetch profiles from a remote URL
     pub fn fetch_remote(url: &str) -> Result<Self> {
-        let response = ureq::get(url)
-            .timeout(std::time::Duration::from_secs(30))
+        let mut response = ureq::get(url)
+            .config()
+            .timeout_global(Some(std::time::Duration::from_secs(30)))
+            .build()
             .call()
             .map_err(|e| crate::Error::Config(format!("Failed to fetch profiles: {}", e)))?;
 
         let body = response
-            .into_string()
+            .body_mut()
+            .read_to_string()
             .map_err(|e| crate::Error::Config(format!("Failed to read response: {}", e)))?;
 
         let collection: Self = serde_json::from_str(&body)?;
